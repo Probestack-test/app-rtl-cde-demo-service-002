@@ -1,0 +1,37 @@
+{
+  "openapi" : "3.0.3",
+  "info" : {
+    "title" : "demo service 002",
+    "version" : "1.0.0"
+  },
+  "servers" : [ {
+    "url" : "/api2"
+  } ],
+  "paths" : {
+    "/items" : {
+      "get" : {
+        "operationId" : "listItems",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "type" : "string"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "Items retrieved"
+          }
+        },
+        "summary" : "List items",
+        "x-accepts" : "application/json"
+      }
+    }
+  },
+  "components" : {
+    "schemas" : { }
+  }
+}
