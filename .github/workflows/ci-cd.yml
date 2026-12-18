@@ -1,0 +1,48 @@
+name: CI/CD - demo-service-002 Deploy to Google Cloud Run
+
+# A short caller. The build, the image, the Cloud Run deployment and the ForgeSphere log reporting all live in
+# ForgeCrux/pipeline-template (.github/workflows/cloud-run.yaml); fixes there reach this service without regenerating it.
+on:
+  push:
+    branches:
+      - 'feature-dev'
+      - 'release'
+  workflow_dispatch:
+    inputs:
+      flow_change_id:
+        description: "Optional flow UUID; leave empty to get a new ID for this run."
+        required: false
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  cloud-run:
+    uses: ForgeCrux/pipeline-template/.github/workflows/cloud-run.yaml@main
+    with:
+      # ForgeSphere run metadata: the resource this repository belongs to, and its flow of pipelines.
+      resource_id: ${{ vars.RESOURCE_ID || '6b258c594fce806037bb9b71' }}
+      flow_type: MICROSERVICE_CLOUDRUN
+      flow_change_id: ${{ inputs.flow_change_id }}
+
+      # Where and how it is deployed. A repository variable overrides the value generated here.
+      project_id: ${{ vars.GCP_PROJECT_ID || 'probestack-prod' }}
+      service_name: ${{ vars.CLOUD_RUN_SERVICE_NAME || 'demo-service-002' }}
+      service_account: ${{ vars.GCP_SERVICE_ACCOUNT || 'github-actions-forgecrux@probestack-prod.iam.gserviceaccount.com' }}
+      workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER || 'projects/861433193200/locations/global/workloadIdentityPools/github-pool/providers/github-provider' }}
+      artifact_registry_repository: ${{ vars.ARTIFACT_REGISTRY_REPOSITORY || 'probestack-prod/probestack-prod-apps' }}
+      artifact_registry_host: ${{ vars.ARTIFACT_REGISTRY_HOST || 'us-central1-docker.pkg.dev' }}
+      region: ${{ vars.CLOUD_RUN_REGION || 'us-central1' }}
+      java_version: '21'
+    secrets:
+      GH_TOKEN: ${{ secrets.GH_TOKEN }}
+      PROB_SERVICE_TOKEN_URL: ${{ secrets.PROB_SERVICE_TOKEN_URL }}
+      PROB_SERVICE_TOKEN_CLIENT_ID: ${{ secrets.PROB_SERVICE_TOKEN_CLIENT_ID }}
+      PROB_SERVICE_TOKEN_CLIENT_SECRET: ${{ secrets.PROB_SERVICE_TOKEN_CLIENT_SECRET }}
+      PROB_SERVICE_TOKEN_TENANT_ID: ${{ secrets.PROB_SERVICE_TOKEN_TENANT_ID }}
+      # Once cloud-run.yaml declares the optional FLOW_CHANGE_ID secret, pass the onboarding flow here so this
+      # deployment joins the flow onboarding started instead of starting its own:
+      # FLOW_CHANGE_ID: ${{ secrets.FLOW_CHANGE_ID }}
